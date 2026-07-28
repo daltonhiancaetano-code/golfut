@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goooooollll Fut</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main id="game-container" aria-live="polite">
+        <!-- TELA 1: Início -->
+        <section id="tela-1" class="screen active" aria-labelledby="title-tela-1">
+            <h1 id="title-tela-1">Goooooollll Fut</h1>
+            <div class="actions">
+                <button id="btn-carregar" aria-label="Carregar Equipe Salva" class="hidden">Carregar Equipe</button>
+                <div id="save-info" class="hidden" aria-live="polite">
+                    <p>Técnico: <span id="save-coach-name"></span></p>
+                    <p>Time: <span id="save-team-name"></span></p>
+                </div>
+                <button id="btn-novo" aria-label="Iniciar Novo Jogo">Novo Jogo</button>
+            </div>
+        </section>
+
+        <!-- TELA 3: Banco de Dados e Edição -->
+        <section id="tela-3" class="screen hidden" aria-labelledby="title-tela-3">
+            <h1 id="title-tela-3">Escolha a Edição (Banco de Dados)</h1>
+            <div id="edition-list" role="list" aria-label="Edições disponíveis">
+                <!-- Preenchido via JS -->
+            </div>
+            
+            <div class="custom-edition">
+                <label for="input-custom-edition">Digite outra edição:</label>
+                <input type="number" id="input-custom-edition" placeholder="Ex: 1970">
+                <button id="btn-search-edition" aria-label="Buscar edição digitada">Buscar</button>
+            </div>
+
+            <div id="country-selection" class="hidden">
+                <h2>Selecione o País</h2>
+                <div class="coach-info">
+                    <label for="coach-name">Nome do Técnico:</label>
+                    <input type="text" id="coach-name">
+                    
+                    <label for="coach-nationality">Nacionalidade:</label>
+                    <select id="coach-nationality" aria-label="Selecione sua nacionalidade">
+                        <!-- Paises -->
+                    </select>
+                </div>
+                <div id="country-list" role="list" aria-label="Países disponíveis"></div>
+            </div>
+        </section>
+
+        <!-- TELA 4: Ranking e Escolha do Time -->
+        <section id="tela-4" class="screen hidden" aria-labelledby="title-tela-4">
+            <h1 id="title-tela-4">Ranking de Times por Força</h1>
+            <div id="team-list" role="list" aria-label="Times disponíveis">
+                <!-- Preenchido via JS -->
+            </div>
+            <div id="team-roster-preview" class="hidden" aria-live="assertive">
+                <h2>Elenco do Time Selecionado</h2>
+                <div id="preview-roster-list" role="list" aria-label="Jogadores do elenco"></div>
+                <button id="btn-confirm-team" aria-label="Prosseguir com equipe selecionada">Prosseguir</button>
+                <button id="btn-back-teams" aria-label="Voltar para a lista de times">Voltar</button>
+            </div>
+        </section>
+
+        <!-- TELA 5: Gestão do Time -->
+        <section id="tela-5" class="screen hidden" aria-labelledby="title-tela-5">
+            <header>
+                <h1 id="title-tela-5"><span id="t5-team-name">Time</span></h1>
+                <div class="team-status">
+                    <p>Confiança: <progress id="t5-confidence" value="100" max="100" aria-label="Nível de confiança"></progress></p>
+                    <p>Finanças: R$ <span id="t5-budget">0</span></p>
+                    <p>Elenco: <span id="t5-roster-count">0</span> jogadores</p>
+                    <p>Técnico: <span id="t5-coach-name"></span></p>
+                    <p>Posição na Tabela: <span id="t5-table-pos">1º</span></p>
+                </div>
+                <nav aria-label="Menus de Gestão">
+                    <button id="menu-base" aria-expanded="false" aria-controls="panel-base">Base</button>
+                    <button id="menu-finance" aria-expanded="false" aria-controls="panel-finance">Financeiro</button>
+                    <button id="menu-market" aria-expanded="false" aria-controls="panel-market">Mercado de Transferências</button>
+                    <button id="menu-table" aria-expanded="false" aria-controls="panel-table">Tabela de Classificação</button>
+                </nav>
+            </header>
+
+            <main id="t5-main-content">
+                <!-- Paineis dos menus serao exibidos/ocultos aqui via JS -->
+                <div id="panel-squad" class="panel active" aria-labelledby="btn-equipe">
+                    <button id="btn-equipe" class="hidden">Equipe (Meio da Tela)</button>
+                    <h2>Elenco Principal</h2>
+                    <div id="squad-list"></div>
+                </div>
+
+                <div id="panel-base" class="panel hidden" aria-labelledby="menu-base">
+                    <h2>Juniores / Base</h2>
+                    <div id="base-list"></div>
+                    <button id="btn-create-player">Criar Jogador</button>
+                </div>
+
+                <div id="panel-market" class="panel hidden" aria-labelledby="menu-market">
+                    <h2>Mercado de Transferências</h2>
+                    <div class="market-filters">
+                        <button id="btn-market-sell">Venda</button>
+                        <button id="btn-market-loan">Empréstimo</button>
+                        <button id="btn-market-star">Estrelas</button>
+                        <button id="btn-market-all">Prosseguir (Todos)</button>
+                        <button class="btn-back">Voltar</button>
+                    </div>
+                    <div id="market-list"></div>
+                </div>
+            </main>
+
+            <footer>
+                <button id="btn-proposals" aria-haspopup="true">Propostas</button>
+                <button id="btn-training">Treinamento</button>
+                <button id="btn-play-match">Jogar</button>
+            </footer>
+        </section>
+
+        <!-- TELA 6: Partida -->
+        <section id="tela-6" class="screen hidden" aria-labelledby="title-tela-6">
+            <header>
+                <h1 id="title-tela-6">Pré-Jogo</h1>
+                <button id="btn-formations" aria-haspopup="true">Formações</button>
+                <button id="btn-captain" aria-haspopup="true">Escolher Capitão</button>
+                <button id="btn-pressure" aria-haspopup="true">Tipo de Pressão</button>
+            </header>
+
+            <main class="pitch-view">
+                <!-- Visualizacao tática fictícia -->
+                <p>Campo e Jogadores...</p>
+            </main>
+
+            <footer>
+                <button id="btn-bench">Banco de Reserva</button>
+                <div class="match-info">
+                    <p>Adversário: <span id="t6-opponent"></span></p>
+                </div>
+                <button id="btn-start-match">Ir para o Jogo</button>
+            </footer>
+        </section>
+
+        <!-- SUBTELA: Simulação de Jogo -->
+        <dialog id="match-simulation" aria-labelledby="sim-title">
+            <h1 id="sim-title">Simulação da Partida</h1>
+            <div id="sim-events" aria-live="assertive">
+                <!-- Eventos do jogo: gols, posses, etc -->
+            </div>
+            <div class="sim-actions">
+                <button id="btn-substitute" class="hidden">Substituição (<span id="sub-count">6</span>)</button>
+                <button id="btn-end-match">Apitar Fim de Jogo</button>
+            </div>
+        </dialog>
+
+    </main>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
