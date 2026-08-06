@@ -52,6 +52,14 @@
         <!-- TELA 4: Ranking e Escolha do Time -->
         <section id="tela-4" class="screen hidden" aria-labelledby="title-tela-4">
             <h1 id="title-tela-4">Ranking de Times por Força</h1>
+            
+            <div id="division-filters" class="hidden">
+                <button id="btn-div-a" class="active">Série A</button>
+                <button id="btn-div-b">Série B</button>
+                <button id="btn-div-c">Série C</button>
+                <button id="btn-div-d">Série D</button>
+            </div>
+
             <div id="team-list" role="list" aria-label="Times disponíveis">
                 <!-- Preenchido via JS -->
             </div>
@@ -93,7 +101,8 @@
                 <div id="panel-base" class="panel hidden" aria-labelledby="menu-base">
                     <h2>Juniores / Base</h2>
                     <div id="base-list"></div>
-                    <button id="btn-create-player">Criar Jogador</button>
+                    <button id="btn-create-player">Garimpar Promessa (R$ 1M)</button>
+                    <button class="btn-back">Voltar ao Elenco</button>
                 </div>
 
                 <div id="panel-market" class="panel hidden" aria-labelledby="menu-market">
@@ -142,12 +151,21 @@
         <!-- SUBTELA: Simulação de Jogo -->
         <dialog id="match-simulation" aria-labelledby="sim-title">
             <h1 id="sim-title">Simulação da Partida</h1>
-            <div id="sim-events" aria-live="assertive">
+            
+            <div class="scoreboard" style="text-align: center; font-size: 1.5rem; font-weight: bold; margin: 10px 0;">
+                <span id="sim-team-home">Meu Time</span> <span id="sim-score-home">0</span> x <span id="sim-score-away">0</span> <span id="sim-team-away">Adversário</span>
+                <div style="font-size: 1.2rem; color: #666; margin-top: 5px;">
+                    <span id="sim-time">0'</span>
+                </div>
+            </div>
+
+            <div id="sim-events" aria-live="assertive" style="height: 200px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin-bottom: 15px; font-size: 0.9rem;">
                 <!-- Eventos do jogo: gols, posses, etc -->
             </div>
             <div class="sim-actions">
+                <button id="btn-resume-match" class="hidden">Iniciar 2º Tempo</button>
                 <button id="btn-substitute" class="hidden">Substituição (<span id="sub-count">6</span>)</button>
-                <button id="btn-end-match">Apitar Fim de Jogo</button>
+                <button id="btn-end-match" class="hidden">Fechar</button>
             </div>
         </dialog>
 

@@ -110,10 +110,46 @@ function selectEdition(ed) {
 
 // ================= TELA 4 (Times e Elenco Preview) =================
 function initTela4() {
+    const divFilters = document.getElementById('division-filters');
+    const hasDivisions = gameState.country.teams.some(t => t.division);
+    
+    if (hasDivisions && divFilters) {
+        divFilters.classList.remove('hidden');
+        divFilters.innerHTML = ''; // Clear old buttons
+        
+        // Find unique divisions
+        const divisions = [...new Set(gameState.country.teams.map(t => t.division).filter(Boolean))].sort();
+        
+        divisions.forEach(div => {
+            const btn = document.createElement('button');
+            btn.textContent = `Divisão ${div}`;
+            if (div === 'A') btn.classList.add('active');
+            btn.onclick = () => {
+                // Update active class
+                divFilters.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderTeamsByDivision(div);
+            };
+            divFilters.appendChild(btn);
+        });
+        
+        renderTeamsByDivision('A'); // Default
+    } else {
+        if(divFilters) divFilters.classList.add('hidden');
+        renderTeamsList(gameState.country.teams);
+    }
+}
+
+function renderTeamsByDivision(div) {
+    const teams = gameState.country.teams.filter(t => t.division === div);
+    renderTeamsList(teams);
+}
+
+function renderTeamsList(teams) {
     const teamList = document.getElementById('team-list');
     teamList.innerHTML = '';
     
-    gameState.country.teams.sort((a,b) => b.strength - a.strength).forEach(team => {
+    teams.sort((a,b) => b.strength - a.strength).forEach(team => {
         const btn = document.createElement('button');
         btn.textContent = `${team.name} (Força: ${team.strength})`;
         btn.className = 'list-item';
@@ -161,6 +197,10 @@ function initTela5() {
     document.getElementById('t5-confidence').value = gameState.confidence;
     
     renderSquadList();
+    renderBaseList();
+    renderMarketList();
+    
+    setupTabs();
     
     document.getElementById('btn-play-match').onclick = () => {
         initTela6();
@@ -180,6 +220,112 @@ function renderSquadList() {
     });
 }
 
+function setupTabs() {
+    const panels = document.querySelectorAll('.panel');
+    const showPanel = (panelId) => {
+        panels.forEach(p => p.classList.add('hidden'));
+        document.getElementById(panelId).classList.remove('hidden');
+    };
+
+    document.getElementById('menu-base').onclick = () => showPanel('panel-base');
+    document.getElementById('menu-market').onclick = () => showPanel('panel-market');
+    
+    document.querySelectorAll('.btn-back').forEach(btn => {
+        btn.onclick = () => showPanel('panel-squad');
+    });
+
+    // Base Generator System
+    const btnCreatePlayer = document.getElementById('btn-create-player');
+    const newBtn = btnCreatePlayer.cloneNode(true);
+    btnCreatePlayer.parentNode.replaceChild(newBtn, btnCreatePlayer);
+    
+    newBtn.onclick = () => {
+        if (gameState.budget >= 1000000) {
+            gameState.budget -= 1000000;
+            const positions = ["goleiro", "zagueiro", "lateral", "volante", "meio campista", "centro avante", "ponta esquerda", "ponta direita"];
+            const p = positions[Math.floor(Math.random() * positions.length)];
+            const randomAge = Math.floor(Math.random() * 4) + 16; // 16 a 19 anos
+            const randomStr = Math.floor(Math.random() * 15) + 60; // 60 a 74 de força
+            const newPlayer = {
+                id: "b_" + Date.now(),
+                name: "Jovem Promessa " + Math.floor(Math.random() * 1000),
+                position: p,
+                strength: randomStr,
+                age: randomAge,
+                value: randomStr * 100000,
+                height: 1.70 + Math.random() * 0.20,
+                class: "normal",
+                status: "base"
+            };
+            gameState.baseRoster.push(newPlayer);
+            saveGame();
+            renderBaseList();
+            document.getElementById('t5-budget').textContent = gameState.budget.toLocaleString('pt-BR');
+            alert(`Você garimpou um ${p} de ${randomAge} anos com força ${randomStr}! (Custo: R$ 1.000.000)`);
+        } else {
+            alert("Orçamento insuficiente para investir na base! (Requer R$ 1.000.000)");
+        }
+    };
+}
+
+function renderBaseList() {
+    const list = document.getElementById('base-list');
+    list.innerHTML = '';
+    gameState.baseRoster.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.textContent = `${p.position} - ${p.name} (Força: ${p.strength}) | Idade: ${p.age}`;
+        
+        const btnPromote = document.createElement('button');
+        btnPromote.textContent = 'Promover ao Profissional';
+        btnPromote.onclick = () => {
+            p.status = 'main';
+            gameState.mainRoster.push(p);
+            gameState.baseRoster = gameState.baseRoster.filter(bp => bp.id !== p.id);
+            saveGame();
+            renderBaseList();
+            renderSquadList();
+            document.getElementById('t5-roster-count').textContent = gameState.mainRoster.length;
+            alert(`${p.name} promovido ao elenco principal!`);
+        };
+        div.appendChild(btnPromote);
+        list.appendChild(div);
+    });
+}
+
+function renderMarketList() {
+    const list = document.getElementById('market-list');
+    if (!list) return;
+    list.innerHTML = '';
+    gameDatabase.market.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.textContent = `${p.position} - ${p.name} (Força: ${p.strength}) | Idade: ${p.age} | R$ ${p.value.toLocaleString('pt-BR')}`;
+        
+        const btnBuy = document.createElement('button');
+        btnBuy.textContent = 'Comprar';
+        btnBuy.onclick = () => {
+            if(gameState.budget >= p.value) {
+                gameState.budget -= p.value;
+                p.status = 'main';
+                gameState.mainRoster.push(p);
+                // Remover do mercado
+                gameDatabase.market = gameDatabase.market.filter(mp => mp.id !== p.id);
+                saveGame();
+                renderMarketList();
+                renderSquadList();
+                document.getElementById('t5-budget').textContent = gameState.budget.toLocaleString('pt-BR');
+                document.getElementById('t5-roster-count').textContent = gameState.mainRoster.length;
+                alert(`${p.name} foi contratado com sucesso!`);
+            } else {
+                alert("Orçamento insuficiente! Você precisa de R$ " + p.value.toLocaleString('pt-BR'));
+            }
+        };
+        div.appendChild(btnBuy);
+        list.appendChild(div);
+    });
+}
+
 // ================= TELA 6 (Partida) =================
 function initTela6() {
     document.getElementById('t6-opponent').textContent = "Adversário Aleatório FC";
@@ -191,18 +337,123 @@ function simulateMatch() {
     dialog.showModal();
     
     const events = document.getElementById('sim-events');
-    events.innerHTML = '<p>A partida começou...</p>';
+    events.innerHTML = '<p>A partida vai começar!</p>';
     
-    // Simples simulação para testes
-    setTimeout(() => {
-        events.innerHTML += `<p>Gol do ${gameState.team.name}! (1x0)</p>`;
-        gameState.confidence = Math.min(100, gameState.confidence + 5);
+    document.getElementById('sim-team-home').textContent = gameState.team.name;
+    document.getElementById('sim-team-away').textContent = "Adversário Aleatório";
+    document.getElementById('sim-score-home').textContent = "0";
+    document.getElementById('sim-score-away').textContent = "0";
+    document.getElementById('sim-time').textContent = "0'";
+    
+    document.getElementById('btn-resume-match').classList.add('hidden');
+    document.getElementById('btn-end-match').classList.add('hidden');
+    
+    let minute = 0;
+    let homeScore = 0;
+    let awayScore = 0;
+    let isHalfTime = false;
+    let matchInterval;
+    
+    // Calcula as chances de gol (simplificado)
+    const homeGoalChance = gameState.team.strength / 1200; // Ajuste para não ter placares absurdos
+    const awayGoalChance = (gameState.team.strength - 10) / 1200; 
+    
+    const addEvent = (text) => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        events.appendChild(p);
+        events.scrollTop = events.scrollHeight;
+    };
+    
+    const fieldPlayers = gameState.mainRoster.filter(p => p.position !== "goleiro");
+
+    const playMinute = () => {
+        if (isHalfTime) return;
+        
+        minute++;
+        document.getElementById('sim-time').textContent = minute + "'";
+        
+        // Chance de gol do time da casa
+        if (Math.random() < homeGoalChance) {
+            homeScore++;
+            document.getElementById('sim-score-home').textContent = homeScore;
+            
+            const scorer = fieldPlayers.length > 0 
+                ? fieldPlayers[Math.floor(Math.random() * fieldPlayers.length)].name 
+                : "um jogador";
+                
+            addEvent(`⚽ ${minute}' - GOOOOOOOOL DO ${gameState.team.name.toUpperCase()}! Marcado por ${scorer}!`);
+            
+            const msg = new SpeechSynthesisUtterance(`Gol do ${gameState.team.name}!`);
+            msg.lang = 'pt-BR';
+            msg.rate = 1.3;
+            window.speechSynthesis.speak(msg);
+        }
+        
+        // Chance de gol do adversário
+        if (Math.random() < awayGoalChance) {
+            awayScore++;
+            document.getElementById('sim-score-away').textContent = awayScore;
+            addEvent(`⚽ ${minute}' - Gol do Adversário... A defesa falhou.`);
+        }
+        
+        // Intervalo
+        if (minute === 45) {
+            isHalfTime = true;
+            clearInterval(matchInterval);
+            addEvent('Fim do Primeiro Tempo! Pausa para o intervalo.');
+            document.getElementById('btn-resume-match').classList.remove('hidden');
+        }
+        
+        // Fim de jogo
+        if (minute >= 90) {
+            clearInterval(matchInterval);
+            endMatch(homeScore, awayScore);
+        }
+    };
+    
+    document.getElementById('btn-resume-match').onclick = () => {
+        isHalfTime = false;
+        document.getElementById('btn-resume-match').classList.add('hidden');
+        addEvent('Apita o árbitro, começa o segundo tempo!');
+        matchInterval = setInterval(playMinute, 200); // 1 minuto = 200ms
+    };
+    
+    // Inicia o primeiro tempo
+    matchInterval = setInterval(playMinute, 200);
+    
+    function endMatch(homeScore, awayScore) {
+        addEvent('Fim de Papo! Termina a partida.');
+        
+        let resultText = "";
+        if (homeScore > awayScore) {
+            resultText = "Vitória!";
+            gameState.confidence = Math.min(100, gameState.confidence + 5);
+        } else if (homeScore === awayScore) {
+            resultText = "Empate.";
+            gameState.confidence = Math.min(100, gameState.confidence + 1);
+        } else {
+            resultText = "Derrota...";
+            gameState.confidence = Math.max(0, gameState.confidence - 5);
+        }
+        
+        addEvent(`Resultado Final: ${resultText}`);
+        
+        const narrationText = `Fim de jogo. O placar final foi ${gameState.team.name} ${homeScore}, Adversário ${awayScore}. ${resultText}`;
+        const msg = new SpeechSynthesisUtterance(narrationText);
+        msg.lang = 'pt-BR';
+        msg.rate = 1.1; 
+        window.speechSynthesis.speak(msg);
+        
         saveGame();
-    }, 2000);
+        document.getElementById('btn-end-match').classList.remove('hidden');
+    }
     
     document.getElementById('btn-end-match').onclick = () => {
+        clearInterval(matchInterval);
+        window.speechSynthesis.cancel();
         dialog.close();
-        initTela5(); // atualizar header
+        initTela5();
         navigateTo('tela-5');
     };
 }
