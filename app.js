@@ -329,6 +329,56 @@ function renderMarketList() {
 // ================= TELA 6 (Partida) =================
 function initTela6() {
     document.getElementById('t6-opponent').textContent = "Adversário Aleatório FC";
+    const formations = ['4-4-2', '4-3-3', '3-5-2', '4-2-3-1', '5-3-2'];
+    if (!gameState.formation) {
+        gameState.formation = '4-4-2';
+    }
+
+    const formationLabel = document.getElementById('t6-formation');
+    if (formationLabel) {
+        formationLabel.textContent = gameState.formation;
+    }
+
+    const renderSquadSplit = () => {
+        const pitchList = document.getElementById('pitch-list');
+        const benchList = document.getElementById('bench-list');
+        if (!pitchList || !benchList) return;
+
+        pitchList.innerHTML = '';
+        benchList.innerHTML = '';
+
+        const roster = gameState.mainRoster || [];
+        const starters = roster.slice(0, 11);
+        const reserves = roster.slice(11);
+
+        starters.forEach((player) => {
+            const item = document.createElement('div');
+            item.className = 'list-item';
+            item.textContent = `${player.name} (${player.position}) - Força: ${player.strength || 70}`;
+            pitchList.appendChild(item);
+        });
+
+        reserves.forEach((player) => {
+            const item = document.createElement('div');
+            item.className = 'list-item';
+            item.textContent = `${player.name} (${player.position}) - Força: ${player.strength || 70}`;
+            benchList.appendChild(item);
+        });
+    };
+
+    renderSquadSplit();
+
+    const btnFormations = document.getElementById('btn-formations');
+    if (btnFormations) {
+        btnFormations.onclick = () => {
+            const nextIndex = (formations.indexOf(gameState.formation) + 1) % formations.length;
+            gameState.formation = formations[nextIndex];
+            if (formationLabel) {
+                formationLabel.textContent = gameState.formation;
+            }
+        };
+    }
+
     document.getElementById('btn-start-match').onclick = simulateMatch;
 }
 
@@ -346,17 +396,36 @@ function simulateMatch() {
     document.getElementById('sim-time').textContent = "0'";
     
     document.getElementById('btn-resume-match').classList.add('hidden');
+    document.getElementById('btn-change-tactic').classList.add('hidden');
     document.getElementById('btn-end-match').classList.add('hidden');
-    
+    const halftimeBox = document.getElementById('halftime-feedback');
+    const halftimeText = document.getElementById('halftime-feedback-text');
+    if (halftimeBox) halftimeBox.classList.add('hidden');
+
     let minute = 0;
     let homeScore = 0;
     let awayScore = 0;
+    let homeShots = 0;
+    let awayShots = 0;
+    let homePossessionTicks = 0;
     let isHalfTime = false;
     let matchInterval;
-    
+
+    const homeTactic = gameState.formation || '4-4-2';
+    const awayTactics = ['4-4-2', '4-3-3', '3-5-2', '4-2-3-1'];
+    const awayTactic = awayTactics[Math.floor(Math.random() * awayTactics.length)];
+
+    document.getElementById('stat-tactic-home').textContent = homeTactic;
+    document.getElementById('stat-tactic-away').textContent = awayTactic;
+    document.getElementById('stat-shots-home').textContent = '0';
+    document.getElementById('stat-shots-away').textContent = '0';
+    document.getElementById('stat-pos-home').textContent = '50%';
+    document.getElementById('stat-pos-away').textContent = '50%';
+
     // Calcula as chances de gol (simplificado)
     const homeGoalChance = gameState.team.strength / 1200; // Ajuste para não ter placares absurdos
-    const awayGoalChance = (gameState.team.strength - 10) / 1200; 
+    const awayGoalChance = (gameState.team.strength - 10) / 1200;
+    const homePossessionProb = Math.min(0.7, Math.max(0.3, 0.5 + (gameState.team.strength - 70) / 200));
     
     const addEvent = (text) => {
         const p = document.createElement('p');
@@ -372,10 +441,30 @@ function simulateMatch() {
         
         minute++;
         document.getElementById('sim-time').textContent = minute + "'";
+
+        // Posse de bola e finalizações
+        if (Math.random() < homePossessionProb) {
+            homePossessionTicks++;
+        }
+        const homePosPct = Math.round((homePossessionTicks / minute) * 100);
+        const awayPosPct = 100 - homePosPct;
+        document.getElementById('stat-pos-home').textContent = `${homePosPct}%`;
+        document.getElementById('stat-pos-away').textContent = `${awayPosPct}%`;
+
+        if (Math.random() < homeGoalChance * 3.5) {
+            homeShots++;
+            document.getElementById('stat-shots-home').textContent = homeShots;
+        }
+        if (Math.random() < awayGoalChance * 3.5) {
+            awayShots++;
+            document.getElementById('stat-shots-away').textContent = awayShots;
+        }
         
         // Chance de gol do time da casa
         if (Math.random() < homeGoalChance) {
             homeScore++;
+            homeShots++;
+            document.getElementById('stat-shots-home').textContent = homeShots;
             document.getElementById('sim-score-home').textContent = homeScore;
             
             const scorer = fieldPlayers.length > 0 
@@ -383,16 +472,13 @@ function simulateMatch() {
                 : "um jogador";
                 
             addEvent(`⚽ ${minute}' - GOOOOOOOOL DO ${gameState.team.name.toUpperCase()}! Marcado por ${scorer}!`);
-            
-            const msg = new SpeechSynthesisUtterance(`Gol do ${gameState.team.name}!`);
-            msg.lang = 'pt-BR';
-            msg.rate = 1.3;
-            window.speechSynthesis.speak(msg);
         }
         
         // Chance de gol do adversário
         if (Math.random() < awayGoalChance) {
             awayScore++;
+            awayShots++;
+            document.getElementById('stat-shots-away').textContent = awayShots;
             document.getElementById('sim-score-away').textContent = awayScore;
             addEvent(`⚽ ${minute}' - Gol do Adversário... A defesa falhou.`);
         }
@@ -402,7 +488,23 @@ function simulateMatch() {
             isHalfTime = true;
             clearInterval(matchInterval);
             addEvent('Fim do Primeiro Tempo! Pausa para o intervalo.');
+            if (halftimeBox && halftimeText) {
+                const posAnalysis = homePosPct >= 55
+                    ? 'Seu time domina a posse de bola.'
+                    : homePosPct <= 45
+                    ? 'O adversário está com mais posse de bola.'
+                    : 'Posse de bola equilibrada no meio-campo.';
+                const shotAnalysis = homeShots > awayShots
+                    ? `Bom volume ofensivo (${homeShots} a ${awayShots} em finalizações).`
+                    : `Pouca criação ofensiva (${homeShots} a ${awayShots} em finalizações).`;
+                const tacticTip = homeScore < awayScore
+                    ? `Considere avançar as linhas no ${homeTactic} para buscar o empate.`
+                    : `Mantenha a consistência do ${homeTactic} contra o ${awayTactic} adversário.`;
+                halftimeText.textContent = `${posAnalysis} ${shotAnalysis} ${tacticTip}`;
+                halftimeBox.classList.remove('hidden');
+            }
             document.getElementById('btn-resume-match').classList.remove('hidden');
+            document.getElementById('btn-change-tactic').classList.remove('hidden');
         }
         
         // Fim de jogo
@@ -411,10 +513,23 @@ function simulateMatch() {
             endMatch(homeScore, awayScore);
         }
     };
+
+    const formations = ['4-4-2', '4-3-3', '3-5-2', '4-2-3-1', '5-3-2'];
+    document.getElementById('btn-change-tactic').onclick = () => {
+        const current = gameState.formation || '4-4-2';
+        const nextTactic = formations[(formations.indexOf(current) + 1) % formations.length];
+        gameState.formation = nextTactic;
+        document.getElementById('stat-tactic-home').textContent = nextTactic;
+        const t6Formation = document.getElementById('t6-formation');
+        if (t6Formation) t6Formation.textContent = nextTactic;
+        addEvent(`🔄 Tática alterada para ${nextTactic}.`);
+    };
     
     document.getElementById('btn-resume-match').onclick = () => {
         isHalfTime = false;
+        if (halftimeBox) halftimeBox.classList.add('hidden');
         document.getElementById('btn-resume-match').classList.add('hidden');
+        document.getElementById('btn-change-tactic').classList.add('hidden');
         addEvent('Apita o árbitro, começa o segundo tempo!');
         matchInterval = setInterval(playMinute, 200); // 1 minuto = 200ms
     };
@@ -439,19 +554,12 @@ function simulateMatch() {
         
         addEvent(`Resultado Final: ${resultText}`);
         
-        const narrationText = `Fim de jogo. O placar final foi ${gameState.team.name} ${homeScore}, Adversário ${awayScore}. ${resultText}`;
-        const msg = new SpeechSynthesisUtterance(narrationText);
-        msg.lang = 'pt-BR';
-        msg.rate = 1.1; 
-        window.speechSynthesis.speak(msg);
-        
         saveGame();
         document.getElementById('btn-end-match').classList.remove('hidden');
     }
     
     document.getElementById('btn-end-match').onclick = () => {
         clearInterval(matchInterval);
-        window.speechSynthesis.cancel();
         dialog.close();
         initTela5();
         navigateTo('tela-5');

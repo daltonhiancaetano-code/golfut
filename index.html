@@ -135,8 +135,16 @@
             </header>
 
             <main class="pitch-view">
-                <!-- Visualizacao tática fictícia -->
-                <p>Campo e Jogadores...</p>
+                <div class="squad-split">
+                    <section class="squad-part" aria-labelledby="title-bench">
+                        <h2 id="title-bench">1. Banco de Reservas</h2>
+                        <div id="bench-list" role="list" aria-label="Jogadores no banco de reservas"></div>
+                    </section>
+                    <section class="squad-part" aria-labelledby="title-pitch">
+                        <h2 id="title-pitch">2. Campo de Jogo (<span id="t6-formation">4-4-2</span>)</h2>
+                        <div id="pitch-list" role="list" aria-label="Jogadores em campo"></div>
+                    </section>
+                </div>
             </main>
 
             <footer>
@@ -159,11 +167,32 @@
                 </div>
             </div>
 
+            <div id="sim-stats" class="sim-stats">
+                <div class="stat-row">
+                    <span>Posse de Bola: <strong id="stat-pos-home">50%</strong></span>
+                    <span>Posse de Bola: <strong id="stat-pos-away">50%</strong></span>
+                </div>
+                <div class="stat-row">
+                    <span>Finalizações: <strong id="stat-shots-home">0</strong></span>
+                    <span>Finalizações: <strong id="stat-shots-away">0</strong></span>
+                </div>
+                <div class="stat-row">
+                    <span>Sistema Tático: <strong id="stat-tactic-home">4-4-2</strong></span>
+                    <span>Sistema Tático: <strong id="stat-tactic-away">4-4-2</strong></span>
+                </div>
+            </div>
+
+            <div id="halftime-feedback" class="halftime-feedback hidden" aria-live="polite">
+                <h2>Feedback Tático - Intervalo</h2>
+                <p id="halftime-feedback-text"></p>
+            </div>
+
             <div id="sim-events" aria-live="assertive" style="height: 200px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin-bottom: 15px; font-size: 0.9rem;">
                 <!-- Eventos do jogo: gols, posses, etc -->
             </div>
             <div class="sim-actions">
-                <button id="btn-resume-match" class="hidden">Iniciar 2º Tempo</button>
+                <button id="btn-resume-match" class="hidden">Retornar à Partida</button>
+                <button id="btn-change-tactic" class="hidden">Trocar Tática</button>
                 <button id="btn-substitute" class="hidden">Substituição (<span id="sub-count">6</span>)</button>
                 <button id="btn-end-match" class="hidden">Fechar</button>
             </div>
