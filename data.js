@@ -1,7 +1,7 @@
 // data.js - Banco de Dados Mockado para Gooooooollll Fut
 
 const gameDatabase = {
-    editions: ["2028", "2027", "2026", "2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018", "2014", "2010", "2006", "2002", "1998", "1994", "1990"],
+    editions: ["2026", "2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018", "2014", "2010", "2002", "1998", "1990"],
     countries: [
         {
             id: "br",
@@ -144,128 +144,260 @@ const gameDatabase = {
                                         "budget": 93605711,
                                         "division": "A",
                                         "players": [
-                                                            {
-                                                                                "id": "t_br_2_1",
-                                                                                "name": "Jogador 1",
-                                                                                "position": "goleiro",
-                                                                                "strength": 74,
-                                                                                "age": 28,
-                                                                                "value": 5476000,
-                                                                                "height": 1.72,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_2_2",
-                                                                                "name": "Jogador 2",
-                                                                                "position": "lateral",
-                                                                                "strength": 79,
-                                                                                "age": 30,
-                                                                                "value": 6241000,
-                                                                                "height": 1.79,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_2_3",
-                                                                                "name": "Jogador 3",
-                                                                                "position": "lateral",
-                                                                                "strength": 72,
-                                                                                "age": 35,
-                                                                                "value": 5184000,
-                                                                                "height": 1.82,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_2_4",
-                                                                                "name": "Jogador 4",
-                                                                                "position": "zagueiro",
-                                                                                "strength": 77,
-                                                                                "age": 35,
-                                                                                "value": 5929000,
-                                                                                "height": 1.82,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_2_5",
-                                                                                "name": "Jogador 5",
-                                                                                "position": "zagueiro",
-                                                                                "strength": 76,
-                                                                                "age": 30,
-                                                                                "value": 5776000,
-                                                                                "height": 1.81,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_2_6",
-                                                                                "name": "Jogador 6",
-                                                                                "position": "volante",
-                                                                                "strength": 78,
-                                                                                "age": 30,
-                                                                                "value": 6084000,
-                                                                                "height": 1.79,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_2_7",
-                                                                                "name": "Jogador 7",
-                                                                                "position": "meio campista",
-                                                                                "strength": 71,
-                                                                                "age": 35,
-                                                                                "value": 5041000,
-                                                                                "height": 1.83,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_2_8",
-                                                                                "name": "Jogador 8",
-                                                                                "position": "meio campista",
-                                                                                "strength": 76,
-                                                                                "age": 32,
-                                                                                "value": 5776000,
-                                                                                "height": 1.86,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_2_9",
-                                                                                "name": "Jogador 9",
-                                                                                "position": "ponta esquerda",
-                                                                                "strength": 73,
-                                                                                "age": 35,
-                                                                                "value": 5329000,
-                                                                                "height": 1.82,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_2_10",
-                                                                                "name": "Jogador 10",
-                                                                                "position": "ponta direita",
-                                                                                "strength": 76,
-                                                                                "age": 19,
-                                                                                "value": 5776000,
-                                                                                "height": 1.89,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_2_11",
-                                                                                "name": "Jogador 11",
-                                                                                "position": "centro avante",
-                                                                                "strength": 71,
-                                                                                "age": 32,
-                                                                                "value": 5041000,
-                                                                                "height": 1.71,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            }
-                                        ]
+                    {
+                                        "id": "t_br_palmeiras_1",
+                                        "name": "Carlos Miguel",
+                                        "position": "goleiro",
+                                        "strength": 82,
+                                        "age": 28,
+                                        "value": 12000000,
+                                        "height": 2.04,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_2",
+                                        "name": "Marcelo Lomba",
+                                        "position": "goleiro",
+                                        "strength": 76,
+                                        "age": 39,
+                                        "value": 2000000,
+                                        "height": 1.87,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_3",
+                                        "name": "Bruno Bertinato",
+                                        "position": "goleiro",
+                                        "strength": 74,
+                                        "age": 24,
+                                        "value": 3000000,
+                                        "height": 1.91,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_4",
+                                        "name": "Agustín Giay",
+                                        "position": "lateral",
+                                        "strength": 79,
+                                        "age": 22,
+                                        "value": 11000000,
+                                        "height": 1.77,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_5",
+                                        "name": "Khellven",
+                                        "position": "lateral",
+                                        "strength": 78,
+                                        "age": 25,
+                                        "value": 8500000,
+                                        "height": 1.75,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_6",
+                                        "name": "Joaquín Piquerez",
+                                        "position": "lateral",
+                                        "strength": 82,
+                                        "age": 28,
+                                        "value": 14000000,
+                                        "height": 1.84,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_7",
+                                        "name": "Jefté",
+                                        "position": "lateral",
+                                        "strength": 76,
+                                        "age": 22,
+                                        "value": 6500000,
+                                        "height": 1.78,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_8",
+                                        "name": "Gustavo Gómez",
+                                        "position": "zagueiro",
+                                        "strength": 84,
+                                        "age": 33,
+                                        "value": 13000000,
+                                        "height": 1.85,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_9",
+                                        "name": "Murilo",
+                                        "position": "zagueiro",
+                                        "strength": 82,
+                                        "age": 29,
+                                        "value": 12500000,
+                                        "height": 1.88,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_10",
+                                        "name": "Bruno Fuchs",
+                                        "position": "zagueiro",
+                                        "strength": 79,
+                                        "age": 27,
+                                        "value": 8500000,
+                                        "height": 1.9,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_11",
+                                        "name": "Alexander Barboza",
+                                        "position": "zagueiro",
+                                        "strength": 81,
+                                        "age": 31,
+                                        "value": 9500000,
+                                        "height": 1.93,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_12",
+                                        "name": "Benedetti",
+                                        "position": "zagueiro",
+                                        "strength": 74,
+                                        "age": 20,
+                                        "value": 5000000,
+                                        "height": 1.97,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_13",
+                                        "name": "Marlon Freitas",
+                                        "position": "volante",
+                                        "strength": 82,
+                                        "age": 31,
+                                        "value": 12000000,
+                                        "height": 1.84,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_14",
+                                        "name": "Emiliano Martínez",
+                                        "position": "volante",
+                                        "strength": 79,
+                                        "age": 27,
+                                        "value": 9500000,
+                                        "height": 1.83,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_15",
+                                        "name": "Lucas Evangelista",
+                                        "position": "volante",
+                                        "strength": 78,
+                                        "age": 31,
+                                        "value": 7500000,
+                                        "height": 1.8,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_16",
+                                        "name": "Andreas Pereira",
+                                        "position": "meia",
+                                        "strength": 83,
+                                        "age": 30,
+                                        "value": 18000000,
+                                        "height": 1.78,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_17",
+                                        "name": "Mauricio",
+                                        "position": "meia",
+                                        "strength": 80,
+                                        "age": 25,
+                                        "value": 13000000,
+                                        "height": 1.74,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_18",
+                                        "name": "Jhon Arias",
+                                        "position": "meia",
+                                        "strength": 85,
+                                        "age": 29,
+                                        "value": 24000000,
+                                        "height": 1.68,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_19",
+                                        "name": "Felipe Anderson",
+                                        "position": "meia",
+                                        "strength": 81,
+                                        "age": 33,
+                                        "value": 11000000,
+                                        "height": 1.75,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_20",
+                                        "name": "Vitor Roque",
+                                        "position": "atacante",
+                                        "strength": 84,
+                                        "age": 21,
+                                        "value": 25000000,
+                                        "height": 1.74,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_21",
+                                        "name": "Paulinho",
+                                        "position": "atacante",
+                                        "strength": 83,
+                                        "age": 26,
+                                        "value": 19000000,
+                                        "height": 1.77,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_22",
+                                        "name": "Flaco López",
+                                        "position": "atacante",
+                                        "strength": 81,
+                                        "age": 25,
+                                        "value": 14000000,
+                                        "height": 1.88,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_palmeiras_23",
+                                        "name": "Ramón Sosa",
+                                        "position": "atacante",
+                                        "strength": 80,
+                                        "age": 27,
+                                        "value": 12500000,
+                                        "height": 1.77,
+                                        "class": "normal",
+                                        "status": "main"
+                    }
+]
                     },
                     {
                                         "id": "t_br_3",
@@ -2746,128 +2878,227 @@ const gameDatabase = {
                                         "budget": 22409245,
                                         "division": "B",
                                         "players": [
-                                                            {
-                                                                                "id": "t_br_21_1",
-                                                                                "name": "Jogador 1",
-                                                                                "position": "goleiro",
-                                                                                "strength": 73,
-                                                                                "age": 33,
-                                                                                "value": 2664500,
-                                                                                "height": 1.75,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_21_2",
-                                                                                "name": "Jogador 2",
-                                                                                "position": "lateral",
-                                                                                "strength": 69,
-                                                                                "age": 22,
-                                                                                "value": 2380500,
-                                                                                "height": 1.74,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_21_3",
-                                                                                "name": "Jogador 3",
-                                                                                "position": "lateral",
-                                                                                "strength": 64,
-                                                                                "age": 19,
-                                                                                "value": 2048000,
-                                                                                "height": 1.81,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_21_4",
-                                                                                "name": "Jogador 4",
-                                                                                "position": "zagueiro",
-                                                                                "strength": 66,
-                                                                                "age": 23,
-                                                                                "value": 2178000,
-                                                                                "height": 1.72,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_21_5",
-                                                                                "name": "Jogador 5",
-                                                                                "position": "zagueiro",
-                                                                                "strength": 69,
-                                                                                "age": 33,
-                                                                                "value": 2380500,
-                                                                                "height": 1.73,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_21_6",
-                                                                                "name": "Jogador 6",
-                                                                                "position": "volante",
-                                                                                "strength": 64,
-                                                                                "age": 33,
-                                                                                "value": 2048000,
-                                                                                "height": 1.76,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_21_7",
-                                                                                "name": "Jogador 7",
-                                                                                "position": "meio campista",
-                                                                                "strength": 64,
-                                                                                "age": 25,
-                                                                                "value": 2048000,
-                                                                                "height": 1.84,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_21_8",
-                                                                                "name": "Jogador 8",
-                                                                                "position": "meio campista",
-                                                                                "strength": 64,
-                                                                                "age": 28,
-                                                                                "value": 2048000,
-                                                                                "height": 1.94,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_21_9",
-                                                                                "name": "Jogador 9",
-                                                                                "position": "ponta esquerda",
-                                                                                "strength": 67,
-                                                                                "age": 31,
-                                                                                "value": 2244500,
-                                                                                "height": 1.78,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_21_10",
-                                                                                "name": "Jogador 10",
-                                                                                "position": "ponta direita",
-                                                                                "strength": 72,
-                                                                                "age": 25,
-                                                                                "value": 2592000,
-                                                                                "height": 1.81,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            },
-                                                            {
-                                                                                "id": "t_br_21_11",
-                                                                                "name": "Jogador 11",
-                                                                                "position": "centro avante",
-                                                                                "strength": 72,
-                                                                                "age": 22,
-                                                                                "value": 2592000,
-                                                                                "height": 1.93,
-                                                                                "class": "normal",
-                                                                                "status": "main"
-                                                            }
-                                        ]
+                    {
+                                        "id": "t_br_santos_1",
+                                        "name": "Gabriel Brazão",
+                                        "position": "goleiro",
+                                        "strength": 80,
+                                        "age": 26,
+                                        "value": 9500000,
+                                        "height": 1.92,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_2",
+                                        "name": "João Paulo",
+                                        "position": "goleiro",
+                                        "strength": 78,
+                                        "age": 31,
+                                        "value": 6500000,
+                                        "height": 1.88,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_3",
+                                        "name": "Diógenes",
+                                        "position": "goleiro",
+                                        "strength": 73,
+                                        "age": 25,
+                                        "value": 2500000,
+                                        "height": 1.9,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_4",
+                                        "name": "Rodinei",
+                                        "position": "lateral",
+                                        "strength": 79,
+                                        "age": 34,
+                                        "value": 5500000,
+                                        "height": 1.75,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_5",
+                                        "name": "Gonzalo Escobar",
+                                        "position": "lateral",
+                                        "strength": 76,
+                                        "age": 29,
+                                        "value": 5000000,
+                                        "height": 1.71,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_6",
+                                        "name": "Álvaro Barreal",
+                                        "position": "lateral",
+                                        "strength": 78,
+                                        "age": 26,
+                                        "value": 8500000,
+                                        "height": 1.72,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_7",
+                                        "name": "Lucas Veríssimo",
+                                        "position": "zagueiro",
+                                        "strength": 82,
+                                        "age": 31,
+                                        "value": 12000000,
+                                        "height": 1.88,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_8",
+                                        "name": "Zé Ivaldo",
+                                        "position": "zagueiro",
+                                        "strength": 78,
+                                        "age": 29,
+                                        "value": 7000000,
+                                        "height": 1.85,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_9",
+                                        "name": "Christian Oliva",
+                                        "position": "volante",
+                                        "strength": 77,
+                                        "age": 30,
+                                        "value": 6500000,
+                                        "height": 1.76,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_10",
+                                        "name": "Gabriel Menino",
+                                        "position": "volante",
+                                        "strength": 79,
+                                        "age": 26,
+                                        "value": 10000000,
+                                        "height": 1.76,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_11",
+                                        "name": "Arthur Melo",
+                                        "position": "volante",
+                                        "strength": 81,
+                                        "age": 30,
+                                        "value": 11000000,
+                                        "height": 1.72,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_12",
+                                        "name": "Gabriel Bontempo",
+                                        "position": "meia",
+                                        "strength": 76,
+                                        "age": 21,
+                                        "value": 9000000,
+                                        "height": 1.75,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_13",
+                                        "name": "Philippe Coutinho",
+                                        "position": "meia",
+                                        "strength": 82,
+                                        "age": 34,
+                                        "value": 10500000,
+                                        "height": 1.72,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_14",
+                                        "name": "Lima",
+                                        "position": "meia",
+                                        "strength": 77,
+                                        "age": 30,
+                                        "value": 6500000,
+                                        "height": 1.78,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_15",
+                                        "name": "Neymar",
+                                        "position": "atacante",
+                                        "strength": 88,
+                                        "age": 34,
+                                        "value": 30000000,
+                                        "height": 1.75,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_16",
+                                        "name": "Gabigol",
+                                        "position": "atacante",
+                                        "strength": 83,
+                                        "age": 30,
+                                        "value": 16000000,
+                                        "height": 1.78,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_17",
+                                        "name": "Everton Cebolinha",
+                                        "position": "atacante",
+                                        "strength": 81,
+                                        "age": 30,
+                                        "value": 14000000,
+                                        "height": 1.74,
+                                        "class": "estrela",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_18",
+                                        "name": "Rony",
+                                        "position": "atacante",
+                                        "strength": 79,
+                                        "age": 31,
+                                        "value": 10000000,
+                                        "height": 1.67,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_19",
+                                        "name": "Moisés",
+                                        "position": "atacante",
+                                        "strength": 78,
+                                        "age": 30,
+                                        "value": 8000000,
+                                        "height": 1.74,
+                                        "class": "normal",
+                                        "status": "main"
+                    },
+                    {
+                                        "id": "t_br_santos_20",
+                                        "name": "Tiquinho Soares",
+                                        "position": "atacante",
+                                        "strength": 78,
+                                        "age": 35,
+                                        "value": 6000000,
+                                        "height": 1.87,
+                                        "class": "normal",
+                                        "status": "main"
+                    }
+]
                     },
                     {
                                         "id": "t_br_22",

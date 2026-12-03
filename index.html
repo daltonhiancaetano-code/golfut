@@ -47,6 +47,9 @@
                 </div>
                 <div id="country-list" role="list" aria-label="Países disponíveis"></div>
             </div>
+            <div class="screen-nav">
+                <button id="btn-back-t3-menu" class="btn-secondary" aria-label="Voltar para o Menu Inicial">Menu Inicial</button>
+            </div>
         </section>
 
         <!-- TELA 4: Ranking e Escolha do Time -->
@@ -68,6 +71,10 @@
                 <div id="preview-roster-list" role="list" aria-label="Jogadores do elenco"></div>
                 <button id="btn-confirm-team" aria-label="Prosseguir com equipe selecionada">Prosseguir</button>
                 <button id="btn-back-teams" aria-label="Voltar para a lista de times">Voltar</button>
+            </div>
+            <div class="screen-nav">
+                <button id="btn-back-t4-t3" class="btn-secondary" aria-label="Voltar para Escolha de Edição e País">Voltar</button>
+                <button id="btn-back-t4-menu" class="btn-secondary" aria-label="Voltar para o Menu Inicial">Menu Inicial</button>
             </div>
         </section>
 
@@ -116,9 +123,24 @@
                     </div>
                     <div id="market-list"></div>
                 </div>
+
+                <div id="panel-table" class="panel hidden" aria-labelledby="menu-table">
+                    <h2>Competições e Classificação</h2>
+                    <div class="comp-tabs" role="tablist" aria-label="Competições">
+                        <button class="comp-tab active" data-comp="serie-a">Série A</button>
+                        <button class="comp-tab" data-comp="serie-b">Série B</button>
+                        <button class="comp-tab" data-comp="serie-c">Série C</button>
+                        <button class="comp-tab" data-comp="copa-brasil">Copa do Brasil</button>
+                        <button class="comp-tab" data-comp="sul-americana">Sul-Americana</button>
+                        <button class="comp-tab" data-comp="libertadores">Libertadores</button>
+                    </div>
+                    <div id="competition-content"></div>
+                    <button class="btn-back">Voltar ao Elenco</button>
+                </div>
             </main>
 
             <footer>
+                <button id="btn-back-t5-menu" class="btn-secondary" aria-label="Voltar para o Menu Inicial">Menu Inicial</button>
                 <button id="btn-proposals" aria-haspopup="true">Propostas</button>
                 <button id="btn-training">Treinamento</button>
                 <button id="btn-play-match">Jogar</button>
@@ -148,6 +170,8 @@
             </main>
 
             <footer>
+                <button id="btn-back-t6-t5" class="btn-secondary" aria-label="Voltar para Gestão do Time">Voltar</button>
+                <button id="btn-back-t6-menu" class="btn-secondary" aria-label="Voltar para o Menu Inicial">Menu Inicial</button>
                 <button id="btn-bench">Banco de Reserva</button>
                 <div class="match-info">
                     <p>Adversário: <span id="t6-opponent"></span></p>
@@ -185,6 +209,17 @@
             <div id="halftime-feedback" class="halftime-feedback hidden" aria-live="polite">
                 <h2>Feedback Tático - Intervalo</h2>
                 <p id="halftime-feedback-text"></p>
+                <p class="halftime-sub-info">Substituições restantes: <strong id="halftime-sub-count">6</strong> (selecione um jogador em campo e um no banco para trocar)</p>
+                <div class="halftime-squad-split">
+                    <div class="halftime-squad-part">
+                        <h3>Banco de Reservas</h3>
+                        <div id="halftime-bench-list" role="list" aria-label="Banco de reservas"></div>
+                    </div>
+                    <div class="halftime-squad-part">
+                        <h3>Campinho (Em Campo)</h3>
+                        <div id="halftime-pitch-list" role="list" aria-label="Jogadores em campo"></div>
+                    </div>
+                </div>
             </div>
 
             <div id="sim-events" aria-live="assertive" style="height: 200px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin-bottom: 15px; font-size: 0.9rem;">
@@ -196,6 +231,27 @@
                 <button id="btn-substitute" class="hidden">Substituição (<span id="sub-count">6</span>)</button>
                 <button id="btn-end-match" class="hidden">Fechar</button>
             </div>
+        </dialog>
+
+        <!-- MODAL: Detalhes do Jogador -->
+        <dialog id="player-modal" aria-labelledby="pm-name">
+            <h2 id="pm-name">Nome do Jogador</h2>
+            <p id="pm-team-flag"></p>
+            <p id="pm-pos-ovr"></p>
+            <div class="player-details-grid">
+                <p><strong>Altura:</strong> <span id="pm-height"></span></p>
+                <p><strong>Idade:</strong> <span id="pm-age"></span></p>
+                <p><strong>Nacionalidade:</strong> <span id="pm-nationality"></span></p>
+                <p><strong>Pé Dominante:</strong> <span id="pm-foot"></span></p>
+                <p><strong>Salário:</strong> <span id="pm-salary"></span></p>
+                <p><strong>Preço de Mercado:</strong> <span id="pm-market-value"></span></p>
+                <p><strong>Jogos pelo Clube:</strong> <span id="pm-games"></span></p>
+                <p><strong>Gols pelo Clube:</strong> <span id="pm-goals"></span></p>
+                <p><strong>Premiações Individuais:</strong> <span id="pm-awards"></span></p>
+            </div>
+            <h3>5 Características</h3>
+            <ul id="pm-traits"></ul>
+            <button id="btn-close-player-modal">Fechar</button>
         </dialog>
 
     </main>

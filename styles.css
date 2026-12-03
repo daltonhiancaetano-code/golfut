@@ -160,3 +160,122 @@ dialog::backdrop {
     font-size: 1.05rem;
     color: var(--primary-color);
 }
+
+/* Navegação entre telas */
+.screen-nav {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn-secondary {
+    background-color: #444;
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus {
+    background-color: #555;
+}
+
+/* Campinho e Banco de Reservas no Feedback Tático */
+.halftime-sub-info {
+    font-size: 0.9rem;
+    margin: 8px 0;
+}
+
+.halftime-squad-split {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.halftime-squad-part {
+    flex: 1;
+    background: #1a1a1a;
+    padding: 10px;
+    border-radius: 6px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.halftime-squad-part h3 {
+    margin-top: 0;
+    font-size: 1rem;
+}
+
+.selected-sub {
+    outline: 2px solid #ffcc00;
+    background-color: #2e4a38 !important;
+}
+
+/* Competições e Tabela de Classificação */
+.comp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.comp-tab {
+    background-color: #333;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+}
+
+.comp-tab.active {
+    background-color: var(--primary-color, #008844);
+    font-weight: bold;
+}
+
+.standings-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+}
+
+.standings-table th,
+.standings-table td {
+    padding: 8px;
+    border-bottom: 1px solid #333;
+    text-align: left;
+}
+
+.standings-table th {
+    background-color: #222;
+}
+
+.user-team-row {
+    background-color: #1a2e22;
+    font-weight: bold;
+}
+
+/* Modal de Detalhes do Jogador */
+#player-modal {
+    max-width: 500px;
+    width: 90%;
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.player-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+}
+
+.player-details-grid p {
+    margin: 0;
+}
+
+#pm-traits {
+    margin: 8px 0 16px 20px;
+    padding: 0;
+}
+
+#pm-traits li {
+    margin-bottom: 4px;
+}
