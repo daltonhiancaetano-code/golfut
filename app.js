@@ -47,6 +47,10 @@ function refreshTela1() {
                 btnCarregar.classList.remove('hidden');
                 saveInfo.classList.remove('hidden');
                 document.getElementById('save-coach-name').textContent = parsedData.coachName || 'Técnico';
+                const saveDateEl = document.getElementById('save-date');
+                if (saveDateEl) {
+                    saveDateEl.textContent = parsedData.lastSavedDate || new Date().toLocaleDateString('pt-BR');
+                }
                 document.getElementById('save-team-name').textContent = parsedData.team.name || 'Time';
                 return;
             }
@@ -101,6 +105,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-back-t5-menu').addEventListener('click', () => navigateTo('tela-1'));
     document.getElementById('btn-back-t6-t5').addEventListener('click', () => navigateTo('tela-5'));
     document.getElementById('btn-back-t6-menu').addEventListener('click', () => navigateTo('tela-1'));
+    document.getElementById('btn-back-teams').addEventListener('click', () => {
+        document.getElementById('team-roster-preview').classList.add('hidden');
+        document.getElementById('team-list').classList.remove('hidden');
+        if (gameState.country && gameState.country.name === 'Brasil') {
+            document.getElementById('division-filters').classList.remove('hidden');
+        }
+    });
 });
 
 // ================= TELA 3 (Banco de Dados / Edição / País) =================
@@ -164,8 +175,8 @@ function initTela4() {
         divFilters.classList.remove('hidden');
         divFilters.innerHTML = ''; // Clear old buttons
         
-        // Find unique divisions
-        const divisions = [...new Set(gameState.country.teams.map(t => t.division).filter(Boolean))].sort();
+        // Find unique divisions (apenas A, B e C)
+        const divisions = [...new Set(gameState.country.teams.map(t => t.division).filter(d => d && d !== 'D'))].sort();
         
         divisions.forEach(div => {
             const btn = document.createElement('button');
@@ -196,9 +207,9 @@ function renderTeamsList(teams) {
     const teamList = document.getElementById('team-list');
     teamList.innerHTML = '';
     
-    teams.sort((a,b) => b.strength - a.strength).forEach(team => {
+    [...teams].sort((a, b) => (b.strength || 70) - (a.strength || 70)).slice(0, 20).forEach((team, idx) => {
         const btn = document.createElement('button');
-        btn.textContent = `${team.name} (Força: ${team.strength})`;
+        btn.textContent = `${idx + 1}º ${team.name} (Força: ${team.strength})`;
         btn.className = 'list-item';
         btn.onclick = () => showTeamPreview(team);
         teamList.appendChild(btn);
@@ -255,6 +266,11 @@ function initTela5() {
         initTela6();
         navigateTo('tela-6');
     };
+
+    const btnProposals = document.getElementById('btn-proposals');
+    if (btnProposals) {
+        btnProposals.onclick = openProposalsModal;
+    }
 }
 
 function renderSquadList() {
@@ -391,8 +407,64 @@ function renderMarketList() {
 
 // ================= TELA 6 (Partida) =================
 function initTela6() {
-    document.getElementById('t6-opponent').textContent = "Adversário Aleatório FC";
+    const countriesList = gameDatabase.countries || [];
+    const brasil = countriesList.find(c => c.name === "Brasil");
+    const serieA2026 = (brasil ? brasil.teams.filter(t => t.division === 'A') : [])
+        .sort((a, b) => (b.strength || 70) - (a.strength || 70))
+        .slice(0, 20)
+        .map((t, idx) => ({ ...t, rank: idx + 1 }));
+
+    const brOpponents = serieA2026.filter(t => !gameState.team || t.name !== gameState.team.name);
+    const opponent = brOpponents.length > 0
+        ? brOpponents[Math.floor(Math.random() * brOpponents.length)]
+        : { name: "Flamengo", strength: 81, rank: 1 };
+    gameState.currentOpponent = opponent;
+    document.getElementById('t6-opponent').textContent = `${opponent.rank}º ${opponent.name} (Série A 2026 | Força: ${opponent.strength || 75})`;
+
     const formations = ['4-4-2', '4-3-3', '3-5-2', '4-2-3-1', '5-3-2'];
+    const formationSlots = {
+        '4-4-2': [
+            { label: 'Goleiro', pos: 'goleiro', count: 1 },
+            { label: 'Laterais', pos: 'lateral', count: 2 },
+            { label: 'Zagueiros', pos: 'zagueiro', count: 2 },
+            { label: 'Volantes', pos: 'volante', count: 2 },
+            { label: 'Meio-Campistas', pos: 'meia', count: 2 },
+            { label: 'Atacantes', pos: 'atacante', count: 2 }
+        ],
+        '4-3-3': [
+            { label: 'Goleiro', pos: 'goleiro', count: 1 },
+            { label: 'Laterais', pos: 'lateral', count: 2 },
+            { label: 'Zagueiros', pos: 'zagueiro', count: 2 },
+            { label: 'Volantes', pos: 'volante', count: 1 },
+            { label: 'Meio-Campistas', pos: 'meia', count: 2 },
+            { label: 'Atacantes', pos: 'atacante', count: 3 }
+        ],
+        '3-5-2': [
+            { label: 'Goleiro', pos: 'goleiro', count: 1 },
+            { label: 'Zagueiros', pos: 'zagueiro', count: 3 },
+            { label: 'Laterais', pos: 'lateral', count: 2 },
+            { label: 'Volantes', pos: 'volante', count: 1 },
+            { label: 'Meio-Campistas', pos: 'meia', count: 2 },
+            { label: 'Atacantes', pos: 'atacante', count: 2 }
+        ],
+        '4-2-3-1': [
+            { label: 'Goleiro', pos: 'goleiro', count: 1 },
+            { label: 'Laterais', pos: 'lateral', count: 2 },
+            { label: 'Zagueiros', pos: 'zagueiro', count: 2 },
+            { label: 'Volantes', pos: 'volante', count: 2 },
+            { label: 'Meio-Campistas', pos: 'meia', count: 3 },
+            { label: 'Atacantes', pos: 'atacante', count: 1 }
+        ],
+        '5-3-2': [
+            { label: 'Goleiro', pos: 'goleiro', count: 1 },
+            { label: 'Laterais', pos: 'lateral', count: 2 },
+            { label: 'Zagueiros', pos: 'zagueiro', count: 3 },
+            { label: 'Volantes', pos: 'volante', count: 1 },
+            { label: 'Meio-Campistas', pos: 'meia', count: 2 },
+            { label: 'Atacantes', pos: 'atacante', count: 2 }
+        ]
+    };
+
     if (!gameState.formation) {
         gameState.formation = '4-4-2';
     }
@@ -410,17 +482,42 @@ function initTela6() {
         pitchList.innerHTML = '';
         benchList.innerHTML = '';
 
-        const roster = gameState.mainRoster || [];
-        const starters = roster.slice(0, 11);
-        const reserves = roster.slice(11);
+        const roster = [...(gameState.mainRoster || [])];
+        const usedIds = new Set();
+        const slots = formationSlots[gameState.formation] || formationSlots['4-4-2'];
 
-        starters.forEach((player) => {
-            const item = document.createElement('div');
-            item.className = 'list-item';
-            item.textContent = `${player.name} (${player.position}) - Força: ${player.strength || 70}`;
-            pitchList.appendChild(item);
+        slots.forEach(slot => {
+            const header = document.createElement('h4');
+            header.textContent = `${slot.label} (${slot.count})`;
+            header.style.margin = '8px 0 4px 0';
+            header.style.color = 'var(--primary-color)';
+            pitchList.appendChild(header);
+
+            const picked = [];
+            for (const p of roster) {
+                if (picked.length >= slot.count) break;
+                if (!usedIds.has(p.id) && p.position === slot.pos) {
+                    picked.push(p);
+                    usedIds.add(p.id);
+                }
+            }
+            for (const p of roster) {
+                if (picked.length >= slot.count) break;
+                if (!usedIds.has(p.id)) {
+                    picked.push(p);
+                    usedIds.add(p.id);
+                }
+            }
+
+            picked.forEach(player => {
+                const item = document.createElement('div');
+                item.className = 'list-item';
+                item.textContent = `${player.name} (${player.position}) - Força: ${player.strength || 70}`;
+                pitchList.appendChild(item);
+            });
         });
 
+        const reserves = roster.filter(p => !usedIds.has(p.id));
         reserves.forEach((player) => {
             const item = document.createElement('div');
             item.className = 'list-item';
@@ -439,6 +536,7 @@ function initTela6() {
             if (formationLabel) {
                 formationLabel.textContent = gameState.formation;
             }
+            renderSquadSplit();
         };
     }
 
@@ -451,9 +549,16 @@ function simulateMatch() {
     
     const events = document.getElementById('sim-events');
     events.innerHTML = '<p>A partida vai começar!</p>';
+    initCompetitions();
+    if (gameState.competitions) {
+        const cb = gameState.competitions['copa-brasil'];
+        const lib = gameState.competitions['libertadores'];
+        if (cb) events.innerHTML += `<p>🏆 <strong>Copa do Brasil:</strong> ${cb.phase} em andamento.</p>`;
+        if (lib) events.innerHTML += `<p>🌎 <strong>Libertadores:</strong> ${lib.phase} em andamento.</p>`;
+    }
     
     document.getElementById('sim-team-home').textContent = gameState.team.name;
-    document.getElementById('sim-team-away').textContent = "Adversário Aleatório";
+    document.getElementById('sim-team-away').textContent = "Fluminense";
     document.getElementById('sim-score-home').textContent = "0";
     document.getElementById('sim-score-away').textContent = "0";
     document.getElementById('sim-time').textContent = "0'";
@@ -526,22 +631,90 @@ function simulateMatch() {
             }
         };
 
-        const starters = gameState.mainRoster.slice(0, 11);
-        const bench = gameState.mainRoster.slice(11);
+        const formationSlotsMap = {
+            '4-4-2': [
+                { label: 'Goleiro', pos: 'goleiro', count: 1 },
+                { label: 'Laterais', pos: 'lateral', count: 2 },
+                { label: 'Zagueiros', pos: 'zagueiro', count: 2 },
+                { label: 'Volantes', pos: 'volante', count: 2 },
+                { label: 'Meio-Campistas', pos: 'meia', count: 2 },
+                { label: 'Atacantes', pos: 'atacante', count: 2 }
+            ],
+            '4-3-3': [
+                { label: 'Goleiro', pos: 'goleiro', count: 1 },
+                { label: 'Laterais', pos: 'lateral', count: 2 },
+                { label: 'Zagueiros', pos: 'zagueiro', count: 2 },
+                { label: 'Volantes', pos: 'volante', count: 1 },
+                { label: 'Meio-Campistas', pos: 'meia', count: 2 },
+                { label: 'Atacantes', pos: 'atacante', count: 3 }
+            ],
+            '3-5-2': [
+                { label: 'Goleiro', pos: 'goleiro', count: 1 },
+                { label: 'Zagueiros', pos: 'zagueiro', count: 3 },
+                { label: 'Laterais', pos: 'lateral', count: 2 },
+                { label: 'Volantes', pos: 'volante', count: 1 },
+                { label: 'Meio-Campistas', pos: 'meia', count: 2 },
+                { label: 'Atacantes', pos: 'atacante', count: 2 }
+            ],
+            '4-2-3-1': [
+                { label: 'Goleiro', pos: 'goleiro', count: 1 },
+                { label: 'Laterais', pos: 'lateral', count: 2 },
+                { label: 'Zagueiros', pos: 'zagueiro', count: 2 },
+                { label: 'Volantes', pos: 'volante', count: 2 },
+                { label: 'Meio-Campistas', pos: 'meia', count: 3 },
+                { label: 'Atacantes', pos: 'atacante', count: 1 }
+            ],
+            '5-3-2': [
+                { label: 'Goleiro', pos: 'goleiro', count: 1 },
+                { label: 'Laterais', pos: 'lateral', count: 2 },
+                { label: 'Zagueiros', pos: 'zagueiro', count: 3 },
+                { label: 'Volantes', pos: 'volante', count: 1 },
+                { label: 'Meio-Campistas', pos: 'meia', count: 2 },
+                { label: 'Atacantes', pos: 'atacante', count: 2 }
+            ]
+        };
 
-        starters.forEach((p, idx) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'list-item' + (selectedPitchIdx === idx ? ' selected-sub' : '');
-            btn.textContent = `${p.name} (${p.position} - ${p.overall})`;
-            btn.disabled = subsRemaining <= 0;
-            btn.onclick = () => {
-                selectedPitchIdx = selectedPitchIdx === idx ? null : idx;
-                trySwap();
-                if (selectedPitchIdx !== null || selectedBenchIdx === null) renderHalftimeSquad();
-            };
-            pitchList.appendChild(btn);
+        const slots = formationSlotsMap[gameState.formation || '4-4-2'] || formationSlotsMap['4-4-2'];
+        const usedIndices = new Set();
+
+        slots.forEach(slot => {
+            const header = document.createElement('h4');
+            header.textContent = `${slot.label} (${slot.count})`;
+            header.style.margin = '6px 0 3px 0';
+            header.style.color = 'var(--primary-color)';
+            pitchList.appendChild(header);
+
+            const pickedIndices = [];
+            gameState.mainRoster.forEach((p, idx) => {
+                if (pickedIndices.length < slot.count && !usedIndices.has(idx) && p.position === slot.pos) {
+                    pickedIndices.push(idx);
+                    usedIndices.add(idx);
+                }
+            });
+            gameState.mainRoster.forEach((p, idx) => {
+                if (pickedIndices.length < slot.count && !usedIndices.has(idx)) {
+                    pickedIndices.push(idx);
+                    usedIndices.add(idx);
+                }
+            });
+
+            pickedIndices.forEach(idx => {
+                const p = gameState.mainRoster[idx];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'list-item' + (selectedPitchIdx === idx ? ' selected-sub' : '');
+                btn.textContent = `${p.name} (${p.position} - ${p.overall || p.strength || 70})`;
+                btn.disabled = subsRemaining <= 0;
+                btn.onclick = () => {
+                    selectedPitchIdx = selectedPitchIdx === idx ? null : idx;
+                    trySwap();
+                    if (selectedPitchIdx !== null || selectedBenchIdx === null) renderHalftimeSquad();
+                };
+                pitchList.appendChild(btn);
+            });
         });
+
+        const bench = gameState.mainRoster.slice(11);
 
         bench.forEach((p, offset) => {
             const idx = 11 + offset;
@@ -778,6 +951,12 @@ function renderSeasonAwards(container) {
         </div>
     `;
     container.appendChild(awardsDiv);
+
+    const btnEndSeason = document.createElement('button');
+    btnEndSeason.textContent = 'Encerrar Temporada e Ver Balanço';
+    btnEndSeason.style.marginTop = '12px';
+    btnEndSeason.onclick = openSeasonSummaryModal;
+    container.appendChild(btnEndSeason);
 }
 
 // ================= COMPETIÇÕES (Brasileirão A/B/C, Copa do Brasil, Sul-Americana, Libertadores) =================
@@ -837,13 +1016,18 @@ function initCompetitions() {
         ...southAmericanRivals.slice(2, 12)
     ];
 
+    const copaBrasil = buildCupBracket("Copa do Brasil", copaPool);
+    copaBrasil.phase = "Oitavas de Final";
+    const libertadores = buildCupBracket("Libertadores da América", libPool);
+    libertadores.phase = "1ª Fase";
+
     gameState.competitions = {
         'serie-a': serieA,
         'serie-b': serieB,
         'serie-c': serieC,
-        'copa-brasil': buildCupBracket("Copa do Brasil", copaPool),
+        'copa-brasil': copaBrasil,
         'sul-americana': buildCupBracket("Copa Sul-Americana", sulaPool),
-        'libertadores': buildCupBracket("Libertadores da América", libPool)
+        'libertadores': libertadores
     };
 }
 
@@ -996,7 +1180,24 @@ function ensurePlayerDetails(player) {
         player.height = (minH + Math.random() * 0.16).toFixed(2) + 'm';
     }
     if (!player.nationality) {
-        player.nationality = (gameState.country && gameState.country.name) ? gameState.country.name : 'Brasil';
+        const knownNationalities = {
+            'Memphis Depay': 'Holanda', 'Jesse Lingard': 'Inglaterra', 'Rodrigo Garro': 'Argentina',
+            'André Carrillo': 'Peru', 'Félix Torres': 'Equador', 'José Martínez': 'Venezuela',
+            'Fabrizio Angileri': 'Argentina', 'Pedro Milans': 'Uruguai', 'Zakaria Labyad': 'Marrocos',
+            'Gustavo Gómez': 'Paraguai', 'Joaquín Piquerez': 'Uruguai', 'Agustín Giay': 'Argentina',
+            'Flaco López': 'Argentina', 'Ramón Sosa': 'Paraguai', 'Jhon Arias': 'Colômbia',
+            'Emiliano Martínez': 'Uruguai', 'Alexander Barboza': 'Argentina', 'Christian Oliva': 'Uruguai',
+            'Álvaro Barreal': 'Argentina', 'Gonzalo Escobar': 'Argentina'
+        };
+        if (knownNationalities[player.name]) {
+            player.nationality = knownNationalities[player.name];
+        } else {
+            const clubCountry = (gameState.country && gameState.country.name) ? gameState.country.name : 'Brasil';
+            const otherCountries = ['Brasil', 'Argentina', 'Uruguai', 'Colômbia', 'Portugal', 'Espanha', 'França', 'Inglaterra', 'Holanda', 'Itália', 'Alemanha', 'Paraguai', 'Chile', 'Equador'];
+            player.nationality = Math.random() < 0.6
+                ? clubCountry
+                : otherCountries[Math.floor(Math.random() * otherCountries.length)];
+        }
     }
     if (!player.foot) {
         const feet = ['Destro', 'Destro', 'Destro', 'Canhoto', 'Canhoto', 'Ambidestro'];
@@ -1076,5 +1277,205 @@ function openPlayerModal(player) {
     });
 
     document.getElementById('btn-close-player-modal').onclick = () => modal.close();
+    modal.showModal();
+}
+
+// ================= CAIXA DE MENSAGENS E PROPOSTAS =================
+function openProposalsModal() {
+    const modal = document.getElementById('proposals-modal');
+    const welcomeEl = document.getElementById('proposals-welcome');
+    const listEl = document.getElementById('proposals-list');
+    if (!modal || !welcomeEl || !listEl) return;
+
+    const clubName = gameState.team ? gameState.team.name : 'seu clube';
+    const coachName = gameState.coachName || 'Técnico';
+    const todayStr = new Date().toLocaleDateString('pt-BR');
+    welcomeEl.innerHTML = `
+        <strong>📩 Mensagem da Diretoria do ${clubName} (${todayStr}):</strong><br>
+        Bem-vindo(a), <strong>${coachName}</strong>! A diretoria do <strong>${clubName}</strong> confia no seu trabalho para liderar a equipe nesta temporada.
+    `;
+
+    listEl.innerHTML = '';
+
+    // 1. Proposta por jogador do elenco
+    if (gameState.mainRoster && gameState.mainRoster.length > 11) {
+        const targetPlayer = gameState.mainRoster[Math.floor(Math.random() * gameState.mainRoster.length)];
+        const offerValue = Math.round((targetPlayer.value || (targetPlayer.strength || 75) * 100000) * 1.15);
+        const buyerClubs = ['Flamengo', 'Palmeiras', 'Atlético-MG', 'Porto', 'Benfica', 'Al-Hilal', 'Boca Juniors']
+            .filter(name => name !== clubName);
+        const buyer = buyerClubs[Math.floor(Math.random() * buyerClubs.length)];
+
+        const playerOfferDiv = document.createElement('div');
+        playerOfferDiv.className = 'list-item';
+        playerOfferDiv.innerHTML = `
+            <p><strong>💰 Proposta por Jogador (${todayStr}):</strong> O <strong>${buyer}</strong> ofereceu <strong>R$ ${offerValue.toLocaleString('pt-BR')}</strong> por <strong>${targetPlayer.name}</strong> (${targetPlayer.position}).</p>
+        `;
+        const btnAcceptPlayer = document.createElement('button');
+        btnAcceptPlayer.textContent = 'Aceitar Venda';
+        btnAcceptPlayer.onclick = () => {
+            gameState.mainRoster = gameState.mainRoster.filter(p => p.id !== targetPlayer.id);
+            gameState.budget = (gameState.budget || 0) + offerValue;
+            saveGame();
+            initTela5();
+            playerOfferDiv.innerHTML = `<p>✅ <strong>${targetPlayer.name}</strong> vendido ao ${buyer} por R$ ${offerValue.toLocaleString('pt-BR')}!</p>`;
+        };
+        const btnRejectPlayer = document.createElement('button');
+        btnRejectPlayer.textContent = 'Recusar';
+        btnRejectPlayer.onclick = () => {
+            playerOfferDiv.innerHTML = `<p>❌ Proposta por <strong>${targetPlayer.name}</strong> recusada.</p>`;
+        };
+        playerOfferDiv.appendChild(btnAcceptPlayer);
+        playerOfferDiv.appendChild(btnRejectPlayer);
+        listEl.appendChild(playerOfferDiv);
+    }
+
+    // 2. Proposta para ser treinador de outra equipe
+    const countriesList = gameDatabase.countries || [];
+    const brasil = countriesList.find(c => c.name === 'Brasil');
+    const otherClubs = brasil ? brasil.teams.filter(t => t.name !== clubName) : [];
+    if (otherClubs.length > 0) {
+        const invitingClub = otherClubs[Math.floor(Math.random() * otherClubs.length)];
+        const coachOfferDiv = document.createElement('div');
+        coachOfferDiv.className = 'list-item';
+        coachOfferDiv.innerHTML = `
+            <p><strong>📋 Convite para Treinador (${todayStr}):</strong> A diretoria do <strong>${invitingClub.name}</strong> (Força: ${invitingClub.strength || 75}) convidou você para assumir o comando técnico da equipe!</p>
+        `;
+        const btnAcceptCoach = document.createElement('button');
+        btnAcceptCoach.textContent = 'Aceitar Convite';
+        btnAcceptCoach.onclick = () => {
+            gameState.team = invitingClub;
+            gameState.budget = invitingClub.budget || 50000000;
+            gameState.mainRoster = (invitingClub.players || []).map(p => ({ ...p }));
+            gameState.baseRoster = [];
+            gameState.confidence = 100;
+            saveGame();
+            modal.close();
+            initTela5();
+            alert(`Você agora é o novo técnico do ${invitingClub.name}!`);
+        };
+        const btnRejectCoach = document.createElement('button');
+        btnRejectCoach.textContent = 'Recusar';
+        btnRejectCoach.onclick = () => {
+            coachOfferDiv.innerHTML = `<p>❌ Convite do <strong>${invitingClub.name}</strong> recusado.</p>`;
+        };
+        coachOfferDiv.appendChild(btnAcceptCoach);
+        coachOfferDiv.appendChild(btnRejectCoach);
+        listEl.appendChild(coachOfferDiv);
+    }
+
+    document.getElementById('btn-close-proposals').onclick = () => modal.close();
+    modal.showModal();
+}
+
+// ================= FIM DE TEMPORADA (Libertadores + Balanço Financeiro) =================
+function openSeasonSummaryModal() {
+    initCompetitions();
+    const modal = document.getElementById('season-summary-modal');
+    const qualEl = document.getElementById('season-qualification');
+    const potEl = document.getElementById('season-libertadores-pot');
+    const finEl = document.getElementById('season-finance-balance');
+    if (!modal || !qualEl || !potEl || !finEl) return;
+
+    const season = gameState.season || 1;
+    const clubName = gameState.team ? gameState.team.name : 'Seu Clube';
+    const countryName = (gameState.country && gameState.country.name) ? gameState.country.name : 'Brasil';
+    const europeanCountries = ['Inglaterra', 'Espanha', 'Itália', 'Alemanha', 'França', 'Portugal', 'Holanda'];
+    const isEuropean = europeanCountries.includes(countryName);
+
+    const serieA = sortStandings(gameState.competitions['serie-a'] || []);
+    const posIndex = serieA.findIndex(t => t.name === clubName);
+    const position = posIndex >= 0 ? posIndex + 1 : 10;
+    const wonLeague = position === 1;
+    const cb = gameState.competitions['copa-brasil'];
+    const wonCopa = cb && cb.champion === clubName;
+
+    let qualificationText = '';
+    let inTopContinental = false;
+    if (isEuropean) {
+        const startYear = 2025 + season;
+        const seasonLabel = `${startYear}/${startYear + 1}`;
+        if (wonLeague || wonCopa) {
+            inTopContinental = true;
+            qualificationText = `🏆 <strong>Classificado para a UEFA Champions League!</strong> (${wonLeague ? 'Campeão Nacional (1º lugar)' : 'Campeão da Copa Nacional'})`;
+        } else if (position <= 6) {
+            qualificationText = `🌍 <strong>Classificado para a UEFA Europa League</strong> (${position}º lugar na liga).`;
+        } else {
+            qualificationText = `📌 Você terminou em <strong>${position}º lugar</strong>. Na primeira temporada é preciso vencer a liga ou a copa para ir à Champions League.`;
+        }
+        qualEl.innerHTML = `<p><strong>Temporada Europeia ${seasonLabel} encerrada!</strong> (Virada no meio do ano — Julho)</p><p>${qualificationText}</p>`;
+
+        const uclTeams = [
+            ...(inTopContinental ? [clubName] : []),
+            'Real Madrid', 'Barcelona', 'Manchester City', 'Arsenal', 'Liverpool',
+            'Bayern de Munique', 'PSG', 'Inter de Milão', 'Milan', 'Juventus',
+            'Atlético de Madrid', 'Borussia Dortmund', 'Bayer Leverkusen', 'Porto', 'Benfica'
+        ];
+        const uniqueUclTeams = [...new Set(uclTeams)].slice(0, 16);
+        potEl.innerHTML = `
+            <h3>🏆 Pote da UEFA Champions League (${startYear + 1}/${startYear + 2})</h3>
+            <p>${uniqueUclTeams.map((t, i) => `${i + 1}. <strong>${t}</strong>`).join(' • ')}</p>
+        `;
+    } else {
+        if (wonLeague || wonCopa) {
+            inTopContinental = true;
+            qualificationText = `🏆 <strong>Classificado para a Copa Libertadores!</strong> (${wonLeague ? 'Campeão Brasileiro (1º lugar)' : 'Campeão da Copa do Brasil'})`;
+        } else if (position <= 6) {
+            qualificationText = `🌎 <strong>Classificado para a Copa Sul-Americana</strong> (${position}º lugar no Brasileirão).`;
+        } else {
+            qualificationText = `📌 Você terminou em <strong>${position}º lugar</strong>. Na primeira temporada é preciso vencer o Brasileirão ou a Copa do Brasil para ir à Libertadores.`;
+        }
+        qualEl.innerHTML = `<p><strong>Temporada ${season} encerrada!</strong></p><p>${qualificationText}</p>`;
+
+        // Pote da Copa Libertadores
+        const libTeams = [
+            ...(inTopContinental ? [clubName] : []),
+            'Flamengo', 'Palmeiras', 'Botafogo', 'Atlético-MG', 'São Paulo', 'Corinthians',
+            'River Plate', 'Boca Juniors', 'Peñarol', 'Nacional-URU', 'Colo-Colo', 'Olimpia', 'LDU Quito', 'Atlético Nacional'
+        ];
+        const uniqueLibTeams = [...new Set(libTeams)].slice(0, 16);
+        potEl.innerHTML = `
+            <h3>🏆 Pote da Copa Libertadores (Temporada ${season + 1})</h3>
+            <p>${uniqueLibTeams.map((t, i) => `${i + 1}. <strong>${t}</strong>`).join(' • ')}</p>
+        `;
+    }
+
+    // Balanço e Gastos da Equipe
+    const monthlyPayroll = (gameState.mainRoster || []).reduce((sum, p) => {
+        const str = p.strength || p.overall || 70;
+        return sum + (p.salary || Math.round((str * 3200) / 1000) * 1000);
+    }, 0);
+    const annualSalaries = monthlyPayroll * 12;
+    const transferSpent = gameState.transferSpent || 0;
+    const stadiums = {
+        'Corinthians': { name: 'Neo Química Arena', ticket: 85 },
+        'Palmeiras': { name: 'Allianz Parque', ticket: 95 },
+        'Flamengo': { name: 'Maracanã', ticket: 90 },
+        'Fluminense': { name: 'Maracanã', ticket: 75 },
+        'Santos': { name: 'Vila Belmiro', ticket: 70 }
+    };
+    const stadiumInfo = stadiums[clubName] || { name: `Estádio do ${clubName}`, ticket: 65 };
+    const ticketRevenue = stadiumInfo.ticket * 25000 * 19;
+    const balance = (gameState.budget || 0) + ticketRevenue - annualSalaries - transferSpent;
+
+    finEl.innerHTML = `
+        <h3>💰 Balanço Financeiro da Temporada</h3>
+        <p><strong>Estádio:</strong> ${stadiumInfo.name} | <strong>Preço do Ingresso:</strong> R$ ${stadiumInfo.ticket},00</p>
+        <p><strong>Receita Estimada de Bilheteria:</strong> R$ ${ticketRevenue.toLocaleString('pt-BR')}</p>
+        <p><strong>Gastos com Salários (Anual):</strong> R$ ${annualSalaries.toLocaleString('pt-BR')}</p>
+        <p><strong>Gastos com Contratações:</strong> R$ ${transferSpent.toLocaleString('pt-BR')}</p>
+        <p><strong>Balanço Final:</strong> R$ ${balance.toLocaleString('pt-BR')}</p>
+    `;
+
+    document.getElementById('btn-next-season').onclick = () => {
+        gameState.season = season + 1;
+        gameState.transferSpent = 0;
+        gameState.competitions = null;
+        initCompetitions();
+        saveGame();
+        modal.close();
+        initTela5();
+        alert(`Bem-vindo à Temporada ${gameState.season}!`);
+    };
+    document.getElementById('btn-close-season-summary').onclick = () => modal.close();
     modal.showModal();
 }

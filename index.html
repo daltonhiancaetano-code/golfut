@@ -14,7 +14,7 @@
             <div class="actions">
                 <button id="btn-carregar" aria-label="Carregar Equipe Salva" class="hidden">Carregar Equipe</button>
                 <div id="save-info" class="hidden" aria-live="polite">
-                    <p>Técnico: <span id="save-coach-name"></span></p>
+                    <p>Técnico: <span id="save-coach-name"></span> | Data: <span id="save-date"></span></p>
                     <p>Time: <span id="save-team-name"></span></p>
                 </div>
                 <button id="btn-novo" aria-label="Iniciar Novo Jogo">Novo Jogo</button>
@@ -60,7 +60,6 @@
                 <button id="btn-div-a" class="active">Série A</button>
                 <button id="btn-div-b">Série B</button>
                 <button id="btn-div-c">Série C</button>
-                <button id="btn-div-d">Série D</button>
             </div>
 
             <div id="team-list" role="list" aria-label="Times disponíveis">
@@ -252,6 +251,24 @@
             <h3>5 Características</h3>
             <ul id="pm-traits"></ul>
             <button id="btn-close-player-modal">Fechar</button>
+        </dialog>
+
+        <!-- MODAL: Caixa de Mensagens e Propostas -->
+        <dialog id="proposals-modal" aria-labelledby="proposals-title">
+            <h2 id="proposals-title">Caixa de Mensagens e Propostas</h2>
+            <div id="proposals-welcome" class="halftime-feedback" style="margin-bottom: 12px;"></div>
+            <div id="proposals-list"></div>
+            <button id="btn-close-proposals">Fechar</button>
+        </dialog>
+
+        <!-- MODAL: Fim de Temporada (Libertadores e Balanço Financeiro) -->
+        <dialog id="season-summary-modal" aria-labelledby="season-summary-title">
+            <h2 id="season-summary-title">Fim de Temporada</h2>
+            <div id="season-qualification" class="halftime-feedback" style="margin-bottom: 12px;"></div>
+            <div id="season-libertadores-pot" class="list-item" style="margin-bottom: 12px;"></div>
+            <div id="season-finance-balance" class="list-item" style="margin-bottom: 12px;"></div>
+            <button id="btn-next-season">Iniciar Próxima Temporada</button>
+            <button id="btn-close-season-summary">Fechar</button>
         </dialog>
 
     </main>
